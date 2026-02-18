@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الفوائد الرمضانية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a5f4e;
+            --primary-light: #2d8c6f;
+            --gold: #d4af37;
+            --cream: #fef8f0;
+            --sand: #f5ead8;
+            --text-dark: #1a3a2e;
+            --shadow: rgba(26, 95, 78, 0.15);
+            --accent: #c27d38;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--sand) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(26, 95, 78, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .islamic-pattern {
+            position: fixed;
+            top: -100px;
+            left: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--gold) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .islamic-pattern:nth-child(2) {
+            top: auto;
+            bottom: -100px;
+            left: auto;
+            right: -100px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(100px, -100px) rotate(120deg); }
+            66% { transform: translate(-100px, 100px) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-family: 'Amiri', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px var(--shadow);
+            margin-bottom: 2rem;
+            border: 3px solid var(--gold);
+            border-style: dashed;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-card h2 {
+            font-family: 'Amiri', serif;
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .welcome-card p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 25px var(--shadow);
+            transition: transform 0.3s ease;
+            animation: fadeIn 1s ease-out both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.4s; }
+        .stat-card:nth-child(2) { animation-delay: 0.5s; }
+        .stat-card:nth-child(3) { animation-delay: 0.6s; }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        .main-section {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px var(--shadow);
+            animation: fadeIn 1s ease-out 0.7s both;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--sand);
+            border-radius: 15px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--cream);
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+            background: white;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px var(--shadow);
+            font-family: 'Reem Kufi', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px var(--shadow);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .login-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px dashed var(--sand);
+        }
+
+        .student-entry {
+            background: var(--cream);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            border-right: 4px solid var(--gold);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .student-entry h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .student-entry .date {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .student-entry .benefit {
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .admin-section {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--accent) 100%);
+            padding: 2.5rem;
+            border-radius: 25px;
+            margin-top: 2rem;
+            color: white;
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .admin-section h2 {
+            font-family: 'Amiri', serif;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .winner-card {
+            background: white;
+            color: var(--text-dark);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .winner-badge {
+            background: var(--gold);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .winner-info h4 {
+            margin-bottom: 0.3rem;
+            color: var(--primary);
+        }
+
+        .winner-info p {
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .teacher-login {
+            background: linear-gradient(135deg, #6b4c9a 0%, #8b5fb5 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(107, 76, 154, 0.3);
+        }
+
+        .teacher-login h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-family: 'Amiri', serif;
+        }
+
+        .teacher-login input {
+            max-width: 300px;
+            margin: 0 auto 1rem;
+        }
+
+        .teacher-login .btn {
+            max-width: 300px;
+            background: white;
+            color: #6b4c9a;
+        }
+
+        .teacher-dashboard {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .teacher-header {
+            background: linear-gradient(135deg, #6b4c9a 0%, #8b5fb5 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .teacher-header h2 {
+            margin: 0;
+            font-family: 'Amiri', serif;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #6b4c9a;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .report-section {
+            margin-bottom: 2rem;
+            background: var(--cream);
+            padding: 2rem;
+            border-radius: 20px;
+        }
+
+        .report-section h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+        }
+
+        .daily-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .daily-stat {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .daily-stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-family: 'Reem Kufi', sans-serif;
+        }
+
+        .daily-stat-label {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .top-students {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .top-student-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--sand);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .top-student-item:hover {
+            background: var(--cream);
+        }
+
+        .top-student-item:last-child {
+            border-bottom: none;
+        }
+
+        .rank-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: white; }
+        .rank-2 { background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%); color: white; }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%); color: white; }
+        .rank-other { background: var(--primary); color: white; }
+
+        .student-details {
+            flex-grow: 1;
+        }
+
+        .student-details h4 {
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+            font-size: 1.1rem;
+        }
+
+        .student-details p {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .progress-bar {
+            background: var(--sand);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--gold) 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .benefits-table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .benefits-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .benefits-table th {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .benefits-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--sand);
+        }
+
+        .benefits-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .benefits-table tr:hover {
+            background: var(--cream);
+        }
+
+        .day-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .day-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .day-btn:hover, .day-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .teacher-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .daily-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .benefits-table {
+                font-size: 0.9rem;
+            }
+
+            .benefits-table th,
+            .benefits-table td {
+                padding: 0.7rem 0.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .welcome-card, .main-section, .admin-section {
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="islamic-pattern"></div>
+    <div class="islamic-pattern"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">🌙</div>
+            <h1>منصة الفوائد الرمضانية</h1>
+            <p class="subtitle">المتوسطة الأولى بالدوادمي</p>
+            <div style="margin-top: 1rem; font-size: 0.95rem; color: var(--accent);">
+                <p><strong>المديرة:</strong> الأستاذة مها الحربي</p>
+                <p><strong>الإعداد والتطوير:</strong> الأستاذة حصة عبدالله الحارثي</p>
+                <p><strong>التنفيذ:</strong> سفيرة الثقافة مها مازن العتيبي</p>
+            </div>
+        </header>
+
+        <div class="welcome-card">
+            <div style="background: linear-gradient(135deg, #d4af37 0%, #ffd700 100%); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; text-align: center; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🎁✨</div>
+                <h2 style="color: white; font-size: 2.2rem; margin-bottom: 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
+                    🌟 فرصتك الذهبية للحصول على عيدية المتوسطة الأولى! 🌟
+                </h2>
+                <p style="color: white; font-size: 1.3rem; line-height: 1.8; font-weight: 600; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">
+                    احضري يومياً للمدرسة + سجّلي فائدة رمضانية كل يوم = عيدية مميزة بانتظارك! 🎉
+                </p>
+                <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 15px; margin-top: 1.5rem; border: 2px dashed white;">
+                    <p style="color: white; font-size: 1.1rem; font-weight: 700; margin: 0;">
+                        ⏰ المدة: 12 يوماً متواصلاً | 🎯 الشرط: الحضور اليومي + الفائدة اليومية
+                    </p>
+                </div>
+            </div>
+
+            <h2>🌟 مرحباً بكن أخواتي الطالبات 🌟</h2>
+            <p>شاركن معنا في هذا البرنامج المبارك! سجلن حضوركن يومياً واكتبن فائدة رمضانية تعلمتنها.</p>
+            <p><strong style="color: var(--gold); font-size: 1.1rem;">⚠️ مهم جداً:</strong> يجب عليكِ تسجيل حضورك أولاً ثم كتابة الفائدة اليومية!</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalDays">12</div>
+                    <div class="stat-label">يوم</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="currentDay">1</div>
+                    <div class="stat-label">اليوم الحالي</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalEntries">0</div>
+                    <div class="stat-label">فائدة مسجلة</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تسجيل دخول المعلمة -->
+        <div class="teacher-login" id="teacherLogin">
+            <h3>👩‍🏫 دخول المعلمة</h3>
+            <input type="password" id="teacherPassword" placeholder="أدخلي رمز الدخول" style="text-align: center;">
+            <button class="btn" onclick="teacherLogin()">دخول</button>
+        </div>
+
+        <!-- لوحة تحكم المعلمة -->
+        <div class="teacher-dashboard hidden" id="teacherDashboard">
+            <div class="teacher-header">
+                <div>
+                    <h2>👩‍🏫 لوحة تحكم المعلمة</h2>
+                    <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">تقرير شامل عن أداء الطالبات</p>
+                </div>
+                <button class="logout-btn" onclick="teacherLogout()">تسجيل خروج</button>
+            </div>
+
+            <!-- الإحصائيات اليومية -->
+            <div class="report-section">
+                <h3>📊 الإحصائيات العامة</h3>
+                <div class="daily-stats">
+                    <div class="daily-stat">
+                        <div class="daily-stat-number" id="totalStudents">330</div>
+                        <div class="daily-stat-label">إجمالي الطالبات</div>
+                    </div>
+                    <div class="daily-stat">
+                        <div class="daily-stat-number" id="activeStudents">0</div>
+                        <div class="daily-stat-label">طالبات مشاركات</div>
+                    </div>
+                    <div class="daily-stat">
+                        <div class="daily-stat-number" id="totalBenefits">0</div>
+                        <div class="daily-stat-label">إجمالي الفوائد</div>
+                    </div>
+                    <div class="daily-stat">
+                        <div class="daily-stat-number" id="completionRate">0%</div>
+                        <div class="daily-stat-label">نسبة الإكمال</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أعلى 10 طالبات -->
+            <div class="report-section">
+                <h3>🏆 أعلى 10 طالبات (الحضور والفوائد)</h3>
+                <div class="top-students" id="topStudentsList"></div>
+            </div>
+
+            <!-- الفوائد اليومية -->
+            <div class="report-section">
+                <h3>📝 الفوائد المسجلة يومياً</h3>
+                <div class="day-filter" id="dayFilter"></div>
+                <div class="benefits-table" id="benefitsTable"></div>
+            </div>
+        </div>
+
+        <div class="main-section">
+            <div class="login-section">
+                <h2 style="color: var(--primary); margin-bottom: 1.5rem; font-family: 'Amiri', serif;">تسجيل الحضور والفائدة اليومية</h2>
+                
+                <div id="alertContainer"></div>
+
+                <div class="form-group">
+                    <label for="studentSelect">ابحثي عن اسمك:</label>
+                    <input type="text" id="searchStudent" placeholder="اكتبي اسمك الأول أو اسم العائلة مثل: فاطمة أو العتيبي" style="margin-bottom: 0.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--accent); margin-bottom: 0.5rem;">
+                        💡 نصيحة: اكتبي اسمك الأول فقط أو اسم العائلة أو أي جزء من اسمك الكامل
+                    </div>
+                    <select id="studentSelect" size="8" style="height: auto;">
+                        <option value="">-- اختاري اسمك --</option>
+                        <!-- سيتم ملء الخيارات تلقائياً عبر JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="daySelect">اليوم:</label>
+                    <select id="daySelect">
+                        <option value="1">اليوم الأول</option>
+                        <option value="2">اليوم الثاني</option>
+                        <option value="3">اليوم الثالث</option>
+                        <option value="4">اليوم الرابع</option>
+                        <option value="5">اليوم الخامس</option>
+                        <option value="6">اليوم السادس</option>
+                        <option value="7">اليوم السابع</option>
+                        <option value="8">اليوم الثامن</option>
+                        <option value="9">اليوم التاسع</option>
+                        <option value="10">اليوم العاشر</option>
+                        <option value="11">اليوم الحادي عشر</option>
+                        <option value="12">اليوم الثاني عشر</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="background: var(--cream); padding: 1.5rem; border-radius: 15px; border-right: 4px solid var(--gold);">
+                    <label style="font-size: 1.2rem; color: var(--primary); margin-bottom: 1rem; display: block;">
+                        ✅ تأكيد الحضور اليومي (إلزامي)
+                    </label>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: white; border-radius: 10px; flex: 1; min-width: 200px; border: 2px solid var(--sand); transition: all 0.3s ease;" id="attendanceYesLabel">
+                            <input type="radio" name="attendance" value="yes" id="attendanceYes" style="width: 20px; height: 20px; cursor: pointer;">
+                            <span style="font-weight: 600; color: var(--primary);">✅ نعم، أنا حاضرة اليوم</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; background: white; border-radius: 10px; flex: 1; min-width: 200px; border: 2px solid var(--sand); transition: all 0.3s ease;" id="attendanceNoLabel">
+                            <input type="radio" name="attendance" value="no" id="attendanceNo" style="width: 20px; height: 20px; cursor: pointer;">
+                            <span style="font-weight: 600; color: #666;">❌ لا، لست حاضرة</span>
+                        </label>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--accent); margin-top: 1rem; margin-bottom: 0;">
+                        ⚠️ يجب عليك الحضور للمدرسة وتأكيد حضورك لتتمكني من كتابة الفائدة والحصول على العيدية!
+                    </p>
+                </div>
+
+                <div class="form-group" id="benefitSection" style="opacity: 0.5; pointer-events: none; transition: all 0.3s ease;">
+                    <label for="benefitText">الفائدة الرمضانية:</label>
+                    <textarea id="benefitText" placeholder="اكتبي فائدة تعلمتيها اليوم... مثلاً: آية قرآنية، حديث شريف، حكمة، دعاء، أو أي فائدة إسلامية نافعة" disabled></textarea>
+                    <p style="font-size: 0.85rem; color: var(--accent); margin-top: 0.5rem;">
+                        🔒 سيتم تفعيل هذا الحقل بعد تأكيد حضورك
+                    </p>
+                </div>
+
+                <button class="btn" onclick="submitEntry()" id="submitBtn" disabled style="opacity: 0.5;">✨ تسجيل الحضور والفائدة</button>
+            </div>
+
+            <div id="entriesSection">
+                <h3 style="color: var(--primary); margin-bottom: 1.5rem; font-family: 'Amiri', serif;">آخر الفوائد المسجلة</h3>
+                <div id="entriesList"></div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h2>🏆 لوحة المتفوقات</h2>
+            <p style="margin-bottom: 1.5rem;">الطالبات اللواتي أكملن جميع الأيام ويستحقن العيدية</p>
+            <div id="winnersList"></div>
+            <button class="btn" onclick="calculateWinners()" style="background: white; color: var(--primary); margin-top: 1rem;">تحديث قائمة المتفوقات</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // إعداد Firebase (قاعدة البيانات السحابية)
+        // ============================================
+        
+        // إعدادات Firebase - يجب تحديثها بمعلومات المشروع الخاص بك
+        const firebaseConfig = {
+            apiKey: "AIzaSyBxXxXxXxXxXxXxXxXxXxXxXxXxXxXxXxX",
+            authDomain: "ramadan-platform.firebaseapp.com",
+            databaseURL: "https://ramadan-platform-default-rtdb.firebaseio.com",
+            projectId: "ramadan-platform",
+            storageBucket: "ramadan-platform.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdefghijklmnop"
+        };
+
+        // تهيئة Firebase
+        let database;
+        let entriesRef;
+        let useFirebase = false;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            entriesRef = database.ref('entries');
+            useFirebase = true;
+            console.log('✅ تم الاتصال بقاعدة البيانات السحابية بنجاح');
+        } catch (error) {
+            console.warn('⚠️ تعذر الاتصال بـ Firebase، سيتم استخدام التخزين المحلي');
+            useFirebase = false;
+        }
+
+        // ============================================
+        // المتغيرات الأساسية
+        // ============================================
+        
+        let entries = [];
+        let isTeacherLoggedIn = sessionStorage.getItem('teacherLoggedIn') === 'true';
+        
+        const students = [
+            "غيداء بنت ثاني بن محماس بن حصيبان الصميمي العتيبي",
+            "غبوش بنت جهز بن سعود بن كاني العضيلة المطيري",
+            "فاطمة بنت مرزوق بن منعب العتيبي",
+            "فجر سعود عايض العتيبي",
+            "كادي بنت عبدالله بن عبدالرحمن الهويمل",
+            "كيان بنت منرك بن غازي العتيبي",
+            "كيان بنت معيوف بن صقر العتيبي",
+            "لارا بنت حزيم بن علي بن محمد الحزيم",
+            "ميس الريم عبدالباسط محمد بكران",
+            "نفيسه ناصر حسن علي",
+            "أنهار بنت صالح بن محمد الطخيس",
+            "ايان فايز بن باخت الرويتعي",
+            "جنى بنت سعد بن ناصر بن زويد القريشي السبيعي",
+            "جوهره عبدالباسط عبدالصمد الخاهري",
+            "حلا بنت عمر بن فهد بن محمد المدرع القحطاني",
+            "دانه بنت مستور بن نجر بن ربيع الصميمي العتيبي",
+            "ديالى بنت محمد بن رحيم بن هلال المغيري العتيبي",
+            "رندا بنت خالد بن حباب بن سلطان الصميمي العتيبي",
+            "روان محمد بداح آل بوسباع",
+            "ريم بنت فهد بن ناشر العصيمي",
+            "ريم بنت منرك بن مبارك بن فويد المقاطي",
+            "ريما بنت ناهر بن مريع العمبري",
+            "شهد بنت فهد بن بالود بن مطلق العضيباني العتيبي",
+            "فاطمة أيمن محمد يوسف علي",
+            "فلك بنت زغنان ابن سعد ابن المراخي العمبري",
+            "ماريه عبدالله مهدي السهري",
+            "ملاذ بنت مطلق بن خالد الرويس",
+            "منيره بنت عبدالله بن حمد الجميلي العتيبي",
+            "مها بنت ناصر بن عبدالله الرويس",
+            "نورة بنت هزاع بن مزيد العتيبي",
+            "نوف بنت بندر بن عمار العازمي العتيبي",
+            "نوف بنت عايش بن احمد ابراهيم السفياني",
+            "هيلا محمد مبارك الدوسري",
+            "وجد بنت حسين بن سرحان الرويس العتيبي",
+            "وريف بنت عبدالله بن مشعل العتيبي",
+            "وصايف بنت عادي بن عبيد بن هليل الشيباني العتيبي",
+            "أريام بنت مشعل بن محمد العتيبي",
+            "أسيل بنت خالد بن سليمان بن محمد الرشيد",
+            "أسيل بنت مشعل بن باشر بن رفيع العصيمي العتيبي",
+            "آلاء أحمد علي الخريدي",
+            "أمنه بنت يحيى بن سالم بن عبدالله بن سالم",
+            "ايلاف حسين مهدي السودي",
+            "جمانه بنت منير بن عايض الصميمي العتيبي",
+            "جوري بنت عبدالرحمن بن شقير السليس العتيبي",
+            "حصة بنت حسن بن عبدالله بن عبدالرحمن الرويس",
+            "حواء بنت علي بن عبدالرحمن الطخيس",
+            "حور بنت إبراهيم بن صالح الصميمي العتيبي",
+            "حور بنت خالد بن ماطر العتيبي",
+            "حور بنت نايف بن نهار بن مشعان الرويس",
+            "رانيا بنت حامد بن منعب العتيبي",
+            "رهف بنت عبدالله بن عيسى الصبحي",
+            "روز بنت سعد بن هزاع بن زبن الدعجاني العتيبي",
+            "ريما بنت فهد بن سعيد بن عجير الصفياني",
+            "ساره بنت سلطان بن علي بن حزيم",
+            "سديم بنت فارس بن سلطان بن سلمان العصيمي",
+            "لينا بنت فهد بن إبراهيم بن ديبان القيعي العتيبي",
+            "مرح بنت عبدالرحمن بن ناصر الضويان",
+            "ميار بنت حمد بن عقاب بن نجر الجميلي العتيبي",
+            "ميلاف بنت نايف بن جفين العصيمي",
+            "نوره بنت محمد بن قاعد بن مفعد القيعي العتيبي",
+            "أمجاد بنت ماجد بن سلطان بن برجس الحلاح العتيبي",
+            "تالا بنت عويض بن عايض العصيمي",
+            "دانه بنت خالد بن فرج العصيمي",
+            "دانه بنت فهد بن شليويح حمدان الملثى العتيبي",
+            "رغد بنت سعد بن حزام بن فارس الرويس",
+            "رغد بنت عبدالله بن محمد الطخيس",
+            "رهف بنت صالح بن عبدالله الصقر",
+            "رهف طه أحمد الحداد",
+            "روابه بنت سعد بن سيف الجميلي العتيبي",
+            "ريم بنت عزيز بن نباف بن صنيدح الحبردي العتيبي",
+            "ساره صلاح الدين عبدالله الديني",
+            "شذى بنت خالد بن نايف بن تراحيب الروقي العتيبي",
+            "شهد بنت ابراهيم بن عبدالله العريفي",
+            "شوق بنت عوض بن زائد بن مثيب العضيله المطيري",
+            "عهد بنت عبدالله بن جزاء العتيبي",
+            "غلا بنت مشعل بن دغار عبدالله الروقي العتيبي",
+            "أديم بنت عايض بن حمدان العصيمي العتيبي",
+            "أريج بنت سعد بن رفعان المراخي العمبري",
+            "اصباح عبدالرحمن قاسم الصلاحي",
+            "الجوهره بنت مشيب ابن شبيب العصيمي",
+            "الين بنت محمد بن بركي بن جويعد الكرشمي العتيبي",
+            "بشائر عمر أحمد صالح",
+            "جوان بنت مسلط بن ناصر المرشدي العتيبي",
+            "جوري بنت ناصر بن ابراهيم اللهيب",
+            "جوليا سعد سفر الشهراني",
+            "دانه بنت سطام بن سعد بن نايف الرويس العتيبي",
+            "رسن بنت صالح بن صويلح بن سرور العصيمي العتيبي",
+            "رتيم بنت هايف بن هويل المحري",
+            "رهف ابراهيم احمد محمد",
+            "ريتال بنت مشعل بن سحلي السعدي",
+            "ريماس جميل احمد قاسم",
+            "ريهام بنت عزيز بن نباف بن صنيدح الحبردي العتيبي",
+            "رنود بنت نايف بن مساعدين مصيت الدليحي العتيبي",
+            "سارة محمد سعد الرويس",
+            "ساره جزاء عبدالله العتيبي",
+            "سنا أحمد سعد تمام",
+            "ضمى بنت ناصر بن هادي العازمي العتيبي",
+            "غلا بنت رغنان ابن سعد ابن المراخي العمبري",
+            "فجر بنت عبدالرحمن بن محمد الدعجاني العتيبي",
+            "فجر بنت فارس بن حمدان بن عبدالله الغبيوي العتيبي",
+            "لمى بنت محمد بن رحيم بن هلال العتيبي",
+            "مرام بنت أحمد بن محمد عيضة",
+            "مناوي نايف بن فهد بن عيسى العضياني العتيبي",
+            "مهره مرجي صريصر الخلوي",
+            "ميار بنت عادل بن عبدالله الحافي العتيبي",
+            "نوره بنت خالد بن بندر بن بدر بن عقيل الدعجاني",
+            "نوره بنت منصور بن مناحي العازمي العتيبي",
+            "هالي بنت منير بن عايض العصيمي العتيبي",
+            "ابتسام عبد فائع العتيبي",
+            "الجوهره بنت سلطان بن مطلق العتيبي",
+            "العنود بنت عمر بن محمد بن سعد الجماز",
+            "الهنوف بنت منيف بن عبيد بن بندر العتيضيل المقاطي",
+            "جود بنت خالد بن محمد الجماز",
+            "حور شاعل محمد العتيبي",
+            "ديالا بنت حمد بن خالد الضويان",
+            "ديم بنت فهد بن حمود بن عبيد العصيمي العتيبي",
+            "ديم بنت محمد بن ضيف الله العتيبي",
+            "ديم بنت منعثل بن خشمان ابن بجاد العتيبي",
+            "ربى بنت عبدالله بن مشعل بن ناجي الغبيوي العتيبي",
+            "رشا سعيد مهدي السودي",
+            "رغد رمزي خالد غالب",
+            "رتيم بنت علي بن مهدي العصيمي العتيبي",
+            "ريم بنت سعود بن سعد بن جزاء العصيمي العتيبي",
+            "ساره بنت فيصل بن فهد بن صعب",
+            "ساره بنت مقبل بن مبارك الرويس العتيبي",
+            "سحاب بنت عبدالمجيد بن عبدالعزيز الحميدان",
+            "سديم بنت مناش بن منيف العتيبي",
+            "شعيع بنت ناصر بن عبدالله الرويس",
+            "صبا بنت مقرن بن صالح المغيري العتيبي",
+            "غدي بنت دالي بن غازي المقاطي العتيبي",
+            "غلا بنت مشعان بن عوض الشيباني",
+            "غنى بنت عمر بن فهد بن محمد المدرع القحطاني",
+            "فرح بنت سالم بن صالح آل قطبان الكربي",
+            "كندا بنت سعد بن مناحي الرويس العتيبي",
+            "لانا بنت يحي بن فهد الوسيدي الحربي",
+            "لتين بنت عويض بن عايض العصيمي",
+            "لجين بنت عبدالله بن محمد العيد",
+            "لار بنت سلطان بن عبدالعزيز الربيعة",
+            "لين بنت سليمان بن محمد الوهيد",
+            "نوره بنت صالح بن محمد آل عويره الكربي",
+            "وضحى بنت فهد بن سعد الرويس العتيبي",
+            "أسيل بنت سابر بن صويلح العتيبي",
+            "أسيل حسين مهدي السودي",
+            "اكنان بنت عبدالله بن سعد الرويس العتيبي",
+            "أسيل محمدين ادم خميس",
+            "الين بنت خالد بن تراحيب اليابس العتيبي",
+            "اميره عبدالله مهدي السودي",
+            "بثان بنت فواز بن منير العضياني العتيبي",
+            "حور بنت شهاب بن محمد بن عبد الصميمي",
+            "ديالا فارس غالب العتيبي",
+            "رتيل راند محمود الحجي",
+            "رتيل عبدالرحمن منزل العتيبي",
+            "رتيم يحي سيد احمد محمد",
+            "ريما بنت أحمد بن سعود بن شامان الصميمي العتيبي",
+            "ريما بنت غالح بن مبارك بن ابراهيم الصميمي",
+            "سمو بنت فيصل بن تركي بن ضاوي الرويس",
+            "شروق بنت سعود بن سفر بن فالح العازمي العتيبي",
+            "شهد بنت عبدالرحمن بن ابراهيم بن عبدالله الزامل",
+            "شهد بنت مبارك بن حضرم آل عزام الدوسري",
+            "صالحه بنت ميخت بن فرح الدوسري",
+            "غلاء بنت بدر بن مسفر العتيبي",
+            "فاطمه مبارك محمد بابكر",
+            "فجر بنت فهد بن عبيد بن عبدالله الحافي العتيبي",
+            "فيحاء بنت نايف بن فهد بن نايف بن عون الرويس",
+            "لطيفة بنت محمد بن سعد الماضي",
+            "لمى سعد عوض العتيبي",
+            "ليان بنت بندر بن فهد العتيبي",
+            "معالي جهيم ابراهيم العتيبي",
+            "منيره محمود صالح عثمان",
+            "نجد بنت فيلان بن دغيلب العتيبي",
+            "هتون بنت سلطان بن محمد العدواني",
+            "عبير بنت ناصر بن مصراع الأسعدي العتيبي",
+            "معالي بنت عزيز بن مبارك الشيبعي العتيبي",
+            "منير بنت عوض بن عويض بن الشيباني",
+            "أسماء بنت حمد بن بليدح المطيري",
+            "أسماء عبدالباسط عبدالصمد الخاهري",
+            "الاء صالح احمد الزنيمي",
+            "بشاير بنت سالم بن صالح آل قطبان الكربي",
+            "تالا بنت محمد بن علي خيراني",
+            "جنى بنت هصام بن علي القحطاني",
+            "جندى بنت يحيى بن سالم سالم",
+            "جود بنت عبدالله بن صامل الصميمي",
+            "جودي بنت خالد بن سحلي السعدي",
+            "حلا ظهير عبدالحكيم مشارفة",
+            "حلا مصطفى عبدالرحمن محمد العوض",
+            "خلود هادي مسفر القحطاني",
+            "دانه بنت سراج بن محمد الحافي العتيبي",
+            "رتيل بنت عادل بن عبدالله الحافي العتيبي",
+            "رسيل بنت عثمان بن سعد الطخيس",
+            "رغد بنت فيحان ابن مرزوق الشيباني العتيبي",
+            "رفعه بنت سعد بن محمد الدوسري",
+            "رند بنت غازي بن محمد الرويس",
+            "رهام عبدالحكيم صالح حنش",
+            "روابي بنت سعود بن عبيد بن جامع",
+            "روان بنت محسن بن حسن العصيمي العتيبي",
+            "ريتال بنت عبيد بن برغش الكرشمي العتيبي",
+            "ريم بنت محمد بن عبدالهادي بن مبارك الصميمي العتيبي",
+            "ريمار بنت بندر بن نهار الرويس",
+            "زعفران بنت ياسين بن سالم بن عبدالله بن سالم",
+            "شهد بنت خلف بن قاعد بن حبيبان الحافي",
+            "علياء علي محمد اسماعيل المغربي",
+            "غرام عادل امين احمد",
+            "غلا بنت محمد بن مشعان الفرقي القمي",
+            "غدن بنت منيف بن نايف بن سعود العصيمي",
+            "لانا بنت عيسى بن صالح الصبحي",
+            "لمى بنت نايف بن سعد بن تركي الرويس العتيبي",
+            "مرام بنت محمد بن عبدالهادي بن مبارك الصميمي العتيبي",
+            "مزن ايانز عوض ابراهيم",
+            "مني بنت ياسين بن سالم بن عبدالله بن سالم",
+            "منيره بنت غازي بن جزاء بن غازي الرويس العتيبي",
+            "منيره بنت غزاي بن فلاح العتيبي",
+            "مهاء عبدالحكيم صالح حنش",
+            "نواير بنت فليفل بن مخلد الكلوي",
+            "أثير بنت أحمد بن علي الحارثي",
+            "أسيل بنت ماجد بن عويض العتيبي",
+            "ارجوان بنت جازي بن مطلق بن جزاء الرويس العتيبي",
+            "بسمة بنت علي بن عريبي العتيبي",
+            "تالا بنت زاهر بن معدي بن علي الريمي",
+            "جمانا بنت سليمان بن محمد الوهيد",
+            "دليل بنت محمد بن عبدالعزيز بن جنديل",
+            "ديم بنت نجيم بن صلال الصميمي العتيبي",
+            "دينا بنت عبدالله بن محمد بن يحي",
+            "دينه بنت خالد بن سليمان الرشيد",
+            "رسيل بنت ماجد بن عويض العتيبي",
+            "ريف بنت نايف بن عوض بن خلف الحبردي العتيبي",
+            "ريناد بنت حمد بن عبدالعزيز بن صالح بن جنديل",
+            "ساره بنت نايف بن فهد بن نايف بن عون الرويس",
+            "ساره بنت سلطان بن بنيدر الشرادي الحارثي",
+            "ساره بنت عبدالرحمن بن محمد الطخيس",
+            "ساره بنت محمد بن فهد الزاعل",
+            "شهد بنت مشعل بن فلاح العتزي",
+            "صيبا بنت نايف بن براك الصميمي",
+            "عائشه بنت محمد بن براك بن محمد البراك",
+            "غني بنت تركين بن سعد الطخيس",
+            "لتين بنت فيصل بن سعد الرويس العتيبي",
+            "لجين بنت عبدالله بن صالح اليمى",
+            "لمى بنت فهد بن مطلق الدليحي العتيبي",
+            "منيره بنت فيصل بن فهد بن صعب",
+            "مي بنت سلطان بن فعيد بن مفعد النفيعي العتيبي",
+            "ميار بنت عبيد بن محمد بن باتع العضياني العتيبي",
+            "نارين بنت هزاع بن خالد بن عون",
+            "نوره بنت عبدالرحمن بن عبدالله الحزيم",
+            "نوره بنت فهد بن مذكر العتيبي",
+            "نوره بنت محمد بن سطام الرويس",
+            "همس بنت محمد بن ابراهيم الزاعل",
+            "هيا علي سليمان الصقيران",
+            "وجد بنت ابراهيم بن عبدالعزيز بن براهيم البجبان",
+            "ياسمين محمد حمود العتيبي",
+            "أمواج بنت فهد بن منير بن عزيز العصيمي",
+            "أميره بنت زيب بن سعد العتيبي",
+            "العنود بدر بن فهد الشيباني",
+            "بتول بنت فهد بن غزاي بن عبدالله الونتر العتيبي",
+            "بسمة بنت عبدالله بن سلمان العازمي",
+            "حنين بنت عبدالله بن عمر بن جريدي الحبيل العتيبي",
+            "حور بنت عجلان بن محمد بن عبدالله السبيعي",
+            "ديما بنت بندر بن فهد العتيبي",
+            "ديما بنت محمد بن قانون بن عبدالعزيز الرويس",
+            "ذوق بنت سطام بن محمد العتيبي",
+            "ريتال بنت ناجي بن محبوب بن عبدالله سالم البريكي",
+            "ريم بنت فهد بن عويض الصميمي العتيبي",
+            "ريما بنت جازي بن حمود الدعجاني العتيبي",
+            "سارة بنت مشعل بن محمد الصميمي العتيبي",
+            "سمو بنت سعود بن عبدالله الحزبي",
+            "سهام بنت ذيب بن منزل القحطاني",
+            "صيبا بنت نايف بن مناحي العتيبي",
+            "عهود بنت مفعد بن نوار المقاطي العتيبي",
+            "فجر بنت عبدالله بن خالد بن محماس الرويس العتيبي",
+            "لانا بنت عوض الله بن فلاح الصميمي العتيبي",
+            "لندا بنت أحمد بن عبدالعزيز الخضيري",
+            "ليان بنت محمد بن صويلح العتيبي",
+            "لين بنت سيف بن عبد العتيبي",
+            "لينا بنت نايف بن قانون بن عبدالعزيز الرويس",
+            "مروه صلاح الدين عبدالله الديني",
+            "ملال بنت محسن بن منير الصميمي العتيبي",
+            "مهيضه بنت نايف بن هويل المحري",
+            "ميلاف بنت ضيف الله بن فارس الرويس العتيبي",
+            "نجلاء بنت جهز بن سعود المطيري",
+            "نوره بنت محمد بن دعيج بن سفر المغيري العتيبي",
+            "نوره محمد بداح آل بوسباع",
+            "هديل بنت هليل بن سليمان العتيبي",
+            "هنادي علي صالح الأكسر",
+            "وتين بنت محمد بن مارق بن بداح بن عون",
+            "وتين يوسف بس مصطفى",
+            "ود بنت مربتع بن عبدالله الكلوي الصلبي",
+            "يارا بنت فواز بن شارع المرشدي العتيبي",
+            "يقين بنت حمود بن بركي الكرشمي العتيبي",
+            "حور بنت خالد بن عموش العتيبي",
+            "حياة حسن محمد سفياني",
+            "رهف بنت حمدان بن مصلح العتيبي",
+            "شحخه بنت ميخت بن فرح بن مهذل المخاريم الدوسري",
+            "ضحي بنت عساف بن صالح العصيمي",
+            "فاطمة بنت ناصر بن عطالله العتيبي",
+            "ليان بنت عبدالله بن محماس العتيبي",
+            "مريم حسن محمد سفياني",
+            "مزنه بنت مربتع بن عبدالله الكلوي الصلبي",
+            "ميعاد بنت عبد بن صالح بن سليمان العمبري"
+        ];
+
+        const TEACHER_PASSWORD = "123123@";
+        let selectedDay = 'all';
+
+        // ============================================
+        // وظائف التخزين (Firebase أو localStorage)
+        // ============================================
+
+        // تحميل البيانات
+        async function loadEntries() {
+            if (useFirebase) {
+                return new Promise((resolve) => {
+                    entriesRef.on('value', (snapshot) => {
+                        const data = snapshot.val();
+                        entries = data ? Object.values(data) : [];
+                        resolve();
+                    });
+                });
+            } else {
+                entries = JSON.parse(localStorage.getItem('ramadanEntries')) || [];
+                return Promise.resolve();
+            }
+        }
+
+        // حفظ إدخال جديد
+        async function saveEntry(entry) {
+            if (useFirebase) {
+                const newEntryRef = entriesRef.push();
+                await newEntryRef.set(entry);
+            } else {
+                entries.push(entry);
+                localStorage.setItem('ramadanEntries', JSON.stringify(entries));
+            }
+        }
+
+        // ============================================
+        // بقية الكود
+        // ============================================
+            "غيداء بنت ثاني بن محماس بن حصيبان الصميمي العتيبي",
+            "غبوش بنت جهز بن سعود بن كاني العضيلة المطيري",
+            "فاطمة بنت مرزوق بن منعب العتيبي",
+            "فجر سعود عايض العتيبي",
+            "كادي بنت عبدالله بن عبدالرحمن الهويمل",
+            "كيان بنت منرك بن غازي العتيبي",
+            "كيان بنت معيوف بن صقر العتيبي",
+            "لارا بنت حزيم بن علي بن محمد الحزيم",
+            "ميس الريم عبدالباسط محمد بكران",
+            "نفيسه ناصر حسن علي",
+            "أنهار بنت صالح بن محمد الطخيس",
+            "ايان فايز بن باخت الرويتعي",
+            "جنى بنت سعد بن ناصر بن زويد القريشي السبيعي",
+            "جوهره عبدالباسط عبدالصمد الخاهري",
+            "حلا بنت عمر بن فهد بن محمد المدرع القحطاني",
+            "دانه بنت مستور بن نجر بن ربيع الصميمي العتيبي",
+            "ديالى بنت محمد بن رحيم بن هلال المغيري العتيبي",
+            "رندا بنت خالد بن حباب بن سلطان الصميمي العتيبي",
+            "روان محمد بداح آل بوسباع",
+            "ريم بنت فهد بن ناشر العصيمي",
+            "ريم بنت منرك بن مبارك بن فويد المقاطي",
+            "ريما بنت ناهر بن مريع العمبري",
+            "شهد بنت فهد بن بالود بن مطلق العضيباني العتيبي",
+            "فاطمة أيمن محمد يوسف علي",
+            "فلك بنت زغنان ابن سعد ابن المراخي العمبري",
+            "ماريه عبدالله مهدي السهري",
+            "ملاذ بنت مطلق بن خالد الرويس",
+            "منيره بنت عبدالله بن حمد الجميلي العتيبي",
+            "مها بنت ناصر بن عبدالله الرويس",
+            "نورة بنت هزاع بن مزيد العتيبي",
+            "نوف بنت بندر بن عمار العازمي العتيبي",
+            "نوف بنت عايش بن احمد ابراهيم السفياني",
+            "هيلا محمد مبارك الدوسري",
+            "وجد بنت حسين بن سرحان الرويس العتيبي",
+            "وريف بنت عبدالله بن مشعل العتيبي",
+            "وصايف بنت عادي بن عبيد بن هليل الشيباني العتيبي",
+            "أريام بنت مشعل بن محمد العتيبي",
+            "أسيل بنت خالد بن سليمان بن محمد الرشيد",
+            "أسيل بنت مشعل بن باشر بن رفيع العصيمي العتيبي",
+            "آلاء أحمد علي الخريدي",
+            "أمنه بنت يحيى بن سالم بن عبدالله بن سالم",
+            "ايلاف حسين مهدي السودي",
+            "جمانه بنت منير بن عايض الصميمي العتيبي",
+            "جوري بنت عبدالرحمن بن شقير السليس العتيبي",
+            "حصة بنت حسن بن عبدالله بن عبدالرحمن الرويس",
+            "حواء بنت علي بن عبدالرحمن الطخيس",
+            "حور بنت إبراهيم بن صالح الصميمي العتيبي",
+            "حور بنت خالد بن ماطر العتيبي",
+            "حور بنت نايف بن نهار بن مشعان الرويس",
+            "رانيا بنت حامد بن منعب العتيبي",
+            "رهف بنت عبدالله بن عيسى الصبحي",
+            "روز بنت سعد بن هزاع بن زبن الدعجاني العتيبي",
+            "ريما بنت فهد بن سعيد بن عجير الصفياني",
+            "ساره بنت سلطان بن علي بن حزيم",
+            "سديم بنت فارس بن سلطان بن سلمان العصيمي",
+            "لينا بنت فهد بن إبراهيم بن ديبان القيعي العتيبي",
+            "مرح بنت عبدالرحمن بن ناصر الضويان",
+            "ميار بنت حمد بن عقاب بن نجر الجميلي العتيبي",
+            "ميلاف بنت نايف بن جفين العصيمي",
+            "نوره بنت محمد بن قاعد بن مفعد القيعي العتيبي",
+            "أمجاد بنت ماجد بن سلطان بن برجس الحلاح العتيبي",
+            "تالا بنت عويض بن عايض العصيمي",
+            "دانه بنت خالد بن فرج العصيمي",
+            "دانه بنت فهد بن شليويح حمدان الملثى العتيبي",
+            "رغد بنت سعد بن حزام بن فارس الرويس",
+            "رغد بنت عبدالله بن محمد الطخيس",
+            "رهف بنت صالح بن عبدالله الصقر",
+            "رهف طه أحمد الحداد",
+            "روابه بنت سعد بن سيف الجميلي العتيبي",
+            "ريم بنت عزيز بن نباف بن صنيدح الحبردي العتيبي",
+            "ساره صلاح الدين عبدالله الديني",
+            "شذى بنت خالد بن نايف بن تراحيب الروقي العتيبي",
+            "شهد بنت ابراهيم بن عبدالله العريفي",
+            "شوق بنت عوض بن زائد بن مثيب العضيله المطيري",
+            "عهد بنت عبدالله بن جزاء العتيبي",
+            "غلا بنت مشعل بن دغار عبدالله الروقي العتيبي",
+            "أديم بنت عايض بن حمدان العصيمي العتيبي",
+            "أريج بنت سعد بن رفعان المراخي العمبري",
+            "اصباح عبدالرحمن قاسم الصلاحي",
+            "الجوهره بنت مشيب ابن شبيب العصيمي",
+            "الين بنت محمد بن بركي بن جويعد الكرشمي العتيبي",
+            "بشائر عمر أحمد صالح",
+            "جوان بنت مسلط بن ناصر المرشدي العتيبي",
+            "جوري بنت ناصر بن ابراهيم اللهيب",
+            "جوليا سعد سفر الشهراني",
+            "دانه بنت سطام بن سعد بن نايف الرويس العتيبي",
+            "رسن بنت صالح بن صويلح بن سرور العصيمي العتيبي",
+            "رتيم بنت هايف بن هويل المحري",
+            "رهف ابراهيم احمد محمد",
+            "ريتال بنت مشعل بن سحلي السعدي",
+            "ريماس جميل احمد قاسم",
+            "ريهام بنت عزيز بن نباف بن صنيدح الحبردي العتيبي",
+            "رنود بنت نايف بن مساعدين مصيت الدليحي العتيبي",
+            "سارة محمد سعد الرويس",
+            "ساره جزاء عبدالله العتيبي",
+            "سنا أحمد سعد تمام",
+            "ضمى بنت ناصر بن هادي العازمي العتيبي",
+            "غلا بنت رغنان ابن سعد ابن المراخي العمبري",
+            "فجر بنت عبدالرحمن بن محمد الدعجاني العتيبي",
+            "فجر بنت فارس بن حمدان بن عبدالله الغبيوي العتيبي",
+            "لمى بنت محمد بن رحيم بن هلال العتيبي",
+            "مرام بنت أحمد بن محمد عيضة",
+            "مناوي نايف بن فهد بن عيسى العضياني العتيبي",
+            "مهره مرجي صريصر الخلوي",
+            "ميار بنت عادل بن عبدالله الحافي العتيبي",
+            "نوره بنت خالد بن بندر بن بدر بن عقيل الدعجاني",
+            "نوره بنت منصور بن مناحي العازمي العتيبي",
+            "هالي بنت منير بن عايض العصيمي العتيبي",
+            "ابتسام عبد فائع العتيبي",
+            "الجوهره بنت سلطان بن مطلق العتيبي",
+            "العنود بنت عمر بن محمد بن سعد الجماز",
+            "الهنوف بنت منيف بن عبيد بن بندر العتيضيل المقاطي",
+            "جود بنت خالد بن محمد الجماز",
+            "حور شاعل محمد العتيبي",
+            "ديالا بنت حمد بن خالد الضويان",
+            "ديم بنت فهد بن حمود بن عبيد العصيمي العتيبي",
+            "ديم بنت محمد بن ضيف الله العتيبي",
+            "ديم بنت منعثل بن خشمان ابن بجاد العتيبي",
+            "ربى بنت عبدالله بن مشعل بن ناجي الغبيوي العتيبي",
+            "رشا سعيد مهدي السودي",
+            "رغد رمزي خالد غالب",
+            "رتيم بنت علي بن مهدي العصيمي العتيبي",
+            "ريم بنت سعود بن سعد بن جزاء العصيمي العتيبي",
+            "ساره بنت فيصل بن فهد بن صعب",
+            "ساره بنت مقبل بن مبارك الرويس العتيبي",
+            "سحاب بنت عبدالمجيد بن عبدالعزيز الحميدان",
+            "سديم بنت مناش بن منيف العتيبي",
+            "شعيع بنت ناصر بن عبدالله الرويس",
+            "صبا بنت مقرن بن صالح المغيري العتيبي",
+            "غدي بنت دالي بن غازي المقاطي العتيبي",
+            "غلا بنت مشعان بن عوض الشيباني",
+            "غنى بنت عمر بن فهد بن محمد المدرع القحطاني",
+            "فرح بنت سالم بن صالح آل قطبان الكربي",
+            "كندا بنت سعد بن مناحي الرويس العتيبي",
+            "لانا بنت يحي بن فهد الوسيدي الحربي",
+            "لتين بنت عويض بن عايض العصيمي",
+            "لجين بنت عبدالله بن محمد العيد",
+            "لار بنت سلطان بن عبدالعزيز الربيعة",
+            "لين بنت سليمان بن محمد الوهيد",
+            "نوره بنت صالح بن محمد آل عويره الكربي",
+            "وضحى بنت فهد بن سعد الرويس العتيبي",
+            "أسيل بنت سابر بن صويلح العتيبي",
+            "أسيل حسين مهدي السودي",
+            "اكنان بنت عبدالله بن سعد الرويس العتيبي",
+            "أسيل محمدين ادم خميس",
+            "الين بنت خالد بن تراحيب اليابس العتيبي",
+            "اميره عبدالله مهدي السودي",
+            "بثان بنت فواز بن منير العضياني العتيبي",
+            "حور بنت شهاب بن محمد بن عبد الصميمي",
+            "ديالا فارس غالب العتيبي",
+            "رتيل راند محمود الحجي",
+            "رتيل عبدالرحمن منزل العتيبي",
+            "رتيم يحي سيد احمد محمد",
+            "ريما بنت أحمد بن سعود بن شامان الصميمي العتيبي",
+            "ريما بنت غالح بن مبارك بن ابراهيم الصميمي",
+            "سمو بنت فيصل بن تركي بن ضاوي الرويس",
+            "شروق بنت سعود بن سفر بن فالح العازمي العتيبي",
+            "شهد بنت عبدالرحمن بن ابراهيم بن عبدالله الزامل",
+            "شهد بنت مبارك بن حضرم آل عزام الدوسري",
+            "صالحه بنت ميخت بن فرح الدوسري",
+            "غلاء بنت بدر بن مسفر العتيبي",
+            "فاطمه مبارك محمد بابكر",
+            "فجر بنت فهد بن عبيد بن عبدالله الحافي العتيبي",
+            "فيحاء بنت نايف بن فهد بن نايف بن عون الرويس",
+            "لطيفة بنت محمد بن سعد الماضي",
+            "لمى سعد عوض العتيبي",
+            "ليان بنت بندر بن فهد العتيبي",
+            "معالي جهيم ابراهيم العتيبي",
+            "منيره محمود صالح عثمان",
+            "نجد بنت فيلان بن دغيلب العتيبي",
+            "هتون بنت سلطان بن محمد العدواني",
+            "عبير بنت ناصر بن مصراع الأسعدي العتيبي",
+            "معالي بنت عزيز بن مبارك الشيبعي العتيبي",
+            "منير بنت عوض بن عويض بن الشيباني",
+            "أسماء بنت حمد بن بليدح المطيري",
+            "أسماء عبدالباسط عبدالصمد الخاهري",
+            "الاء صالح احمد الزنيمي",
+            "بشاير بنت سالم بن صالح آل قطبان الكربي",
+            "تالا بنت محمد بن علي خيراني",
+            "جنى بنت هصام بن علي القحطاني",
+            "جندى بنت يحيى بن سالم سالم",
+            "جود بنت عبدالله بن صامل الصميمي",
+            "جودي بنت خالد بن سحلي السعدي",
+            "حلا ظهير عبدالحكيم مشارفة",
+            "حلا مصطفى عبدالرحمن محمد العوض",
+            "خلود هادي مسفر القحطاني",
+            "دانه بنت سراج بن محمد الحافي العتيبي",
+            "رتيل بنت عادل بن عبدالله الحافي العتيبي",
+            "رسيل بنت عثمان بن سعد الطخيس",
+            "رغد بنت فيحان ابن مرزوق الشيباني العتيبي",
+            "رفعه بنت سعد بن محمد الدوسري",
+            "رند بنت غازي بن محمد الرويس",
+            "رهام عبدالحكيم صالح حنش",
+            "روابي بنت سعود بن عبيد بن جامع",
+            "روان بنت محسن بن حسن العصيمي العتيبي",
+            "ريتال بنت عبيد بن برغش الكرشمي العتيبي",
+            "ريم بنت محمد بن عبدالهادي بن مبارك الصميمي العتيبي",
+            "ريمار بنت بندر بن نهار الرويس",
+            "زعفران بنت ياسين بن سالم بن عبدالله بن سالم",
+            "شهد بنت خلف بن قاعد بن حبيبان الحافي",
+            "علياء علي محمد اسماعيل المغربي",
+            "غرام عادل امين احمد",
+            "غلا بنت محمد بن مشعان الفرقي القمي",
+            "غدن بنت منيف بن نايف بن سعود العصيمي",
+            "لانا بنت عيسى بن صالح الصبحي",
+            "لمى بنت نايف بن سعد بن تركي الرويس العتيبي",
+            "مرام بنت محمد بن عبدالهادي بن مبارك الصميمي العتيبي",
+            "مزن ايانز عوض ابراهيم",
+            "مني بنت ياسين بن سالم بن عبدالله بن سالم",
+            "منيره بنت غازي بن جزاء بن غازي الرويس العتيبي",
+            "منيره بنت غزاي بن فلاح العتيبي",
+            "مهاء عبدالحكيم صالح حنش",
+            "نواير بنت فليفل بن مخلد الكلوي",
+            "أثير بنت أحمد بن علي الحارثي",
+            "أسيل بنت ماجد بن عويض العتيبي",
+            "ارجوان بنت جازي بن مطلق بن جزاء الرويس العتيبي",
+            "بسمة بنت علي بن عريبي العتيبي",
+            "تالا بنت زاهر بن معدي بن علي الريمي",
+            "جمانا بنت سليمان بن محمد الوهيد",
+            "دليل بنت محمد بن عبدالعزيز بن جنديل",
+            "ديم بنت نجيم بن صلال الصميمي العتيبي",
+            "دينا بنت عبدالله بن محمد بن يحي",
+            "دينه بنت خالد بن سليمان الرشيد",
+            "رسيل بنت ماجد بن عويض العتيبي",
+            "ريف بنت نايف بن عوض بن خلف الحبردي العتيبي",
+            "ريناد بنت حمد بن عبدالعزيز بن صالح بن جنديل",
+            "ساره بنت نايف بن فهد بن نايف بن عون الرويس",
+            "ساره بنت سلطان بن بنيدر الشرادي الحارثي",
+            "ساره بنت عبدالرحمن بن محمد الطخيس",
+            "ساره بنت محمد بن فهد الزاعل",
+            "شهد بنت مشعل بن فلاح العتزي",
+            "صيبا بنت نايف بن براك الصميمي",
+            "عائشه بنت محمد بن براك بن محمد البراك",
+            "غني بنت تركين بن سعد الطخيس",
+            "لتين بنت فيصل بن سعد الرويس العتيبي",
+            "لجين بنت عبدالله بن صالح اليمى",
+            "لمى بنت فهد بن مطلق الدليحي العتيبي",
+            "منيره بنت فيصل بن فهد بن صعب",
+            "مي بنت سلطان بن فعيد بن مفعد النفيعي العتيبي",
+            "ميار بنت عبيد بن محمد بن باتع العضياني العتيبي",
+            "نارين بنت هزاع بن خالد بن عون",
+            "نوره بنت عبدالرحمن بن عبدالله الحزيم",
+            "نوره بنت فهد بن مذكر العتيبي",
+            "نوره بنت محمد بن سطام الرويس",
+            "همس بنت محمد بن ابراهيم الزاعل",
+            "هيا علي سليمان الصقيران",
+            "وجد بنت ابراهيم بن عبدالعزيز بن براهيم البجبان",
+            "ياسمين محمد حمود العتيبي",
+            "أمواج بنت فهد بن منير بن عزيز العصيمي",
+            "أميره بنت زيب بن سعد العتيبي",
+            "العنود بدر بن فهد الشيباني",
+            "بتول بنت فهد بن غزاي بن عبدالله الونتر العتيبي",
+            "بسمة بنت عبدالله بن سلمان العازمي",
+            "حنين بنت عبدالله بن عمر بن جريدي الحبيل العتيبي",
+            "حور بنت عجلان بن محمد بن عبدالله السبيعي",
+            "ديما بنت بندر بن فهد العتيبي",
+            "ديما بنت محمد بن قانون بن عبدالعزيز الرويس",
+            "ذوق بنت سطام بن محمد العتيبي",
+            "ريتال بنت ناجي بن محبوب بن عبدالله سالم البريكي",
+            "ريم بنت فهد بن عويض الصميمي العتيبي",
+            "ريما بنت جازي بن حمود الدعجاني العتيبي",
+            "سارة بنت مشعل بن محمد الصميمي العتيبي",
+            "سمو بنت سعود بن عبدالله الحزبي",
+            "سهام بنت ذيب بن منزل القحطاني",
+            "صيبا بنت نايف بن مناحي العتيبي",
+            "عهود بنت مفعد بن نوار المقاطي العتيبي",
+            "فجر بنت عبدالله بن خالد بن محماس الرويس العتيبي",
+            "لانا بنت عوض الله بن فلاح الصميمي العتيبي",
+            "لندا بنت أحمد بن عبدالعزيز الخضيري",
+            "ليان بنت محمد بن صويلح العتيبي",
+            "لين بنت سيف بن عبد العتيبي",
+            "لينا بنت نايف بن قانون بن عبدالعزيز الرويس",
+            "مروه صلاح الدين عبدالله الديني",
+            "ملال بنت محسن بن منير الصميمي العتيبي",
+            "مهيضه بنت نايف بن هويل المحري",
+            "ميلاف بنت ضيف الله بن فارس الرويس العتيبي",
+            "نجلاء بنت جهز بن سعود المطيري",
+            "نوره بنت محمد بن دعيج بن سفر المغيري العتيبي",
+            "نوره محمد بداح آل بوسباع",
+            "هديل بنت هليل بن سليمان العتيبي",
+            "هنادي علي صالح الأكسر",
+            "وتين بنت محمد بن مارق بن بداح بن عون",
+            "وتين يوسف بس مصطفى",
+            "ود بنت مربتع بن عبدالله الكلوي الصلبي",
+            "يارا بنت فواز بن شارع المرشدي العتيبي",
+            "يقين بنت حمود بن بركي الكرشمي العتيبي",
+            "حور بنت خالد بن عموش العتيبي",
+            "حياة حسن محمد سفياني",
+            "رهف بنت حمدان بن مصلح العتيبي",
+            "شحخه بنت ميخت بن فرح بن مهذل المخاريم الدوسري",
+            "ضحي بنت عساف بن صالح العصيمي",
+            "فاطمة بنت ناصر بن عطالله العتيبي",
+            "ليان بنت عبدالله بن محماس العتيبي",
+            "مريم حسن محمد سفياني",
+            "مزنه بنت مربتع بن عبدالله الكلوي الصلبي",
+            "ميعاد بنت عبد بن صالح بن سليمان العمبري"
+        ];
+
+        const TEACHER_PASSWORD = "123123@";
+        let selectedDay = 'all';
+
+        // تسجيل دخول المعلمة
+        function teacherLogin() {
+            const password = document.getElementById('teacherPassword').value;
+            
+            if (password === TEACHER_PASSWORD) {
+                isTeacherLoggedIn = true;
+                sessionStorage.setItem('teacherLoggedIn', 'true');
+                document.getElementById('teacherLogin').classList.add('hidden');
+                document.getElementById('teacherDashboard').classList.remove('hidden');
+                updateTeacherDashboard();
+                showAlert('مرحباً أستاذة! تم تسجيل الدخول بنجاح');
+            } else {
+                showAlert('رمز الدخول غير صحيح', 'error');
+            }
+            
+            document.getElementById('teacherPassword').value = '';
+        }
+
+        // تسجيل خروج المعلمة
+        function teacherLogout() {
+            isTeacherLoggedIn = false;
+            sessionStorage.removeItem('teacherLoggedIn');
+            document.getElementById('teacherLogin').classList.remove('hidden');
+            document.getElementById('teacherDashboard').classList.add('hidden');
+            showAlert('تم تسجيل الخروج بنجاح');
+        }
+
+        // تحديث لوحة المعلمة
+        function updateTeacherDashboard() {
+            updateGeneralStats();
+            updateTopStudents();
+            createDayFilter();
+            updateBenefitsTable('all');
+        }
+
+        // تحديث الإحصائيات العامة
+        function updateGeneralStats() {
+            const activeStudents = new Set(entries.map(e => e.student)).size;
+            const totalBenefits = entries.length;
+            const completionRate = Math.round((entries.filter(e => {
+                const studentEntries = entries.filter(entry => entry.student === e.student);
+                return new Set(studentEntries.map(entry => entry.day)).size === 12;
+            }).length / students.length) * 100) || 0;
+
+            document.getElementById('activeStudents').textContent = activeStudents;
+            document.getElementById('totalBenefits').textContent = totalBenefits;
+            document.getElementById('completionRate').textContent = completionRate + '%';
+        }
+
+        // تحديث أعلى 10 طالبات
+        function updateTopStudents() {
+            const studentStats = {};
+            
+            students.forEach(student => {
+                studentStats[student] = {
+                    days: new Set(),
+                    totalEntries: 0
+                };
+            });
+
+            entries.forEach(entry => {
+                if (studentStats[entry.student]) {
+                    studentStats[entry.student].days.add(entry.day);
+                    studentStats[entry.student].totalEntries++;
+                }
+            });
+
+            const sortedStudents = students
+                .map(student => ({
+                    name: student,
+                    days: studentStats[student].days.size,
+                    entries: studentStats[student].totalEntries
+                }))
+                .sort((a, b) => {
+                    if (b.days !== a.days) return b.days - a.days;
+                    return b.entries - a.entries;
+                })
+                .slice(0, 10);
+
+            const topStudentsList = document.getElementById('topStudentsList');
+            
+            if (sortedStudents.every(s => s.days === 0)) {
+                topStudentsList.innerHTML = '<div style="padding: 2rem; text-align: center; color: var(--accent);">لا توجد مشاركات بعد</div>';
+                return;
+            }
+
+            topStudentsList.innerHTML = sortedStudents.map((student, index) => {
+                const progress = (student.days / 12) * 100;
+                let rankClass = 'rank-other';
+                if (index === 0) rankClass = 'rank-1';
+                else if (index === 1) rankClass = 'rank-2';
+                else if (index === 2) rankClass = 'rank-3';
+
+                return `
+                    <div class="top-student-item">
+                        <div class="rank-badge ${rankClass}">${index + 1}</div>
+                        <div class="student-details">
+                            <h4>${student.name}</h4>
+                            <p>${student.days} يوم حضور • ${student.entries} فائدة</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // إنشاء فلتر الأيام
+        function createDayFilter() {
+            const dayFilter = document.getElementById('dayFilter');
+            let filterHTML = '<button class="day-btn active" onclick="filterByDay(\'all\')">الكل</button>';
+            
+            for (let i = 1; i <= 12; i++) {
+                filterHTML += `<button class="day-btn" onclick="filterByDay(${i})">اليوم ${i}</button>`;
+            }
+            
+            dayFilter.innerHTML = filterHTML;
+        }
+
+        // تصفية حسب اليوم
+        function filterByDay(day) {
+            selectedDay = day;
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            updateBenefitsTable(day);
+        }
+
+        // تحديث جدول الفوائد
+        function updateBenefitsTable(day) {
+            let filteredEntries = entries;
+            
+            if (day !== 'all') {
+                filteredEntries = entries.filter(e => e.day == day);
+            }
+
+            const benefitsTable = document.getElementById('benefitsTable');
+            
+            if (filteredEntries.length === 0) {
+                benefitsTable.innerHTML = '<div style="padding: 2rem; text-align: center; color: var(--accent);">لا توجد فوائد لهذا اليوم</div>';
+                return;
+            }
+
+            const sortedEntries = [...filteredEntries].sort((a, b) => {
+                if (a.day !== b.day) return a.day - b.day;
+                return a.student.localeCompare(b.student, 'ar');
+            });
+
+            benefitsTable.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الطالبة</th>
+                            <th>اليوم</th>
+                            <th>التاريخ</th>
+                            <th>الفائدة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sortedEntries.map(entry => `
+                            <tr>
+                                <td><strong>${entry.student}</strong></td>
+                                <td>اليوم ${entry.day}</td>
+                                <td>${entry.date}</td>
+                                <td>${entry.benefit}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        async function submitEntry() {
+            const student = document.getElementById('studentSelect').value;
+            const day = document.getElementById('daySelect').value;
+            const benefit = document.getElementById('benefitText').value.trim();
+            const attendanceYes = document.getElementById('attendanceYes').checked;
+            const attendanceNo = document.getElementById('attendanceNo').checked;
+
+            if (!student) {
+                showAlert('الرجاء اختيار اسمك', 'error');
+                return;
+            }
+
+            // التحقق من تأكيد الحضور
+            if (!attendanceYes && !attendanceNo) {
+                showAlert('⚠️ يجب عليك تأكيد حضورك أولاً! اختاري "نعم، أنا حاضرة اليوم" إذا كنت حاضرة', 'error');
+                return;
+            }
+
+            if (attendanceNo) {
+                showAlert('عذراً، يجب عليك الحضور للمدرسة للمشاركة في البرنامج 🙏', 'error');
+                return;
+            }
+
+            if (!benefit) {
+                showAlert('الرجاء كتابة الفائدة الرمضانية', 'error');
+                return;
+            }
+
+            // التحقق من التسجيل المسبق
+            const alreadyExists = entries.some(e => 
+                e.student === student && e.day === day
+            );
+
+            if (alreadyExists) {
+                showAlert('لقد سجلت حضورك وفائدتك لهذا اليوم مسبقاً!', 'error');
+                return;
+            }
+
+            const entry = {
+                student,
+                day,
+                benefit,
+                attendance: true,
+                date: new Date().toLocaleDateString('ar-SA'),
+                timestamp: Date.now()
+            };
+
+            try {
+                await saveEntry(entry);
+                showAlert('🎉 تم تسجيل حضورك وفائدتك بنجاح! بارك الله فيك وأحسن الله إليك 🌟', 'success');
+                
+                // تنظيف النموذج
+                document.getElementById('benefitText').value = '';
+                document.getElementById('attendanceYes').checked = false;
+                document.getElementById('attendanceNo').checked = false;
+                
+                // إعادة تعطيل حقل الفائدة
+                const benefitSection = document.getElementById('benefitSection');
+                benefitSection.style.opacity = '0.5';
+                benefitSection.style.pointerEvents = 'none';
+                document.getElementById('benefitText').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('submitBtn').style.opacity = '0.5';
+                
+                // إعادة تنسيق الأزرار
+                document.getElementById('attendanceYesLabel').style.borderColor = 'var(--sand)';
+                document.getElementById('attendanceYesLabel').style.background = 'white';
+                
+                updateDisplay();
+                
+                // تحديث لوحة المعلمة إذا كانت مسجلة دخول
+                if (isTeacherLoggedIn) {
+                    updateTeacherDashboard();
+                }
+            } catch (error) {
+                showAlert('حدث خطأ أثناء الحفظ. الرجاء المحاولة مرة أخرى.', 'error');
+                console.error('Error saving entry:', error);
+            }
+        }
+
+        function updateDisplay() {
+            // تحديث الإحصائيات
+            document.getElementById('totalEntries').textContent = entries.length;
+
+            // عرض آخر الفوائد
+            const entriesList = document.getElementById('entriesList');
+            const recentEntries = entries.slice(-10).reverse();
+            
+            if (recentEntries.length === 0) {
+                entriesList.innerHTML = '<p style="text-align: center; color: var(--accent); padding: 2rem;">لا توجد فوائد مسجلة بعد</p>';
+                return;
+            }
+
+            entriesList.innerHTML = recentEntries.map(entry => `
+                <div class="student-entry">
+                    <h4>${entry.student}</h4>
+                    <div class="date">اليوم ${entry.day} - ${entry.date}</div>
+                    <div class="benefit">${entry.benefit}</div>
+                </div>
+            `).join('');
+        }
+
+        function calculateWinners() {
+            const studentStats = {};
+            
+            // حساب أيام الحضور لكل طالبة
+            students.forEach(student => {
+                studentStats[student] = {
+                    days: new Set(),
+                    totalEntries: 0
+                };
+            });
+
+            entries.forEach(entry => {
+                if (studentStats[entry.student]) {
+                    studentStats[entry.student].days.add(entry.day);
+                    studentStats[entry.student].totalEntries++;
+                }
+            });
+
+            // الطالبات اللواتي أكملن جميع الأيام
+            const winners = students.filter(student => 
+                studentStats[student].days.size === 12
+            );
+
+            const winnersList = document.getElementById('winnersList');
+            
+            if (winners.length === 0) {
+                winnersList.innerHTML = '<div class="winner-card"><p style="text-align: center; width: 100%;">لا توجد طالبات أكملن جميع الأيام بعد</p></div>';
+                return;
+            }
+
+            winnersList.innerHTML = winners.map((student, index) => `
+                <div class="winner-card">
+                    <div class="winner-badge">${index + 1}</div>
+                    <div class="winner-info">
+                        <h4>${student}</h4>
+                        <p>أكملت ${studentStats[student].days.size} يوم - ${studentStats[student].totalEntries} فائدة</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // التحقق من حالة تسجيل الدخول عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // توليد قائمة الطالبات
+            populateStudentSelect();
+            
+            // إضافة مستمعي الأحداث لتأكيد الحضور
+            setupAttendanceListeners();
+            
+            if (isTeacherLoggedIn) {
+                document.getElementById('teacherLogin').classList.add('hidden');
+                document.getElementById('teacherDashboard').classList.remove('hidden');
+                updateTeacherDashboard();
+            }
+        });
+
+        // دالة لملء قائمة الطالبات
+        function populateStudentSelect() {
+            const select = document.getElementById('studentSelect');
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student;
+                option.textContent = student;
+                select.appendChild(option);
+            });
+        }
+
+        // إعداد مستمعي أحداث تأكيد الحضور
+        function setupAttendanceListeners() {
+            const yesRadio = document.getElementById('attendanceYes');
+            const noRadio = document.getElementById('attendanceNo');
+            const benefitSection = document.getElementById('benefitSection');
+            const benefitText = document.getElementById('benefitText');
+            const submitBtn = document.getElementById('submitBtn');
+            const yesLabel = document.getElementById('attendanceYesLabel');
+            const noLabel = document.getElementById('attendanceNoLabel');
+
+            yesRadio.addEventListener('change', function() {
+                if (this.checked) {
+                    // تفعيل حقل الفائدة
+                    benefitSection.style.opacity = '1';
+                    benefitSection.style.pointerEvents = 'auto';
+                    benefitText.disabled = false;
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    
+                    // تغيير تنسيق الخيارات
+                    yesLabel.style.borderColor = 'var(--gold)';
+                    yesLabel.style.background = 'var(--cream)';
+                    noLabel.style.borderColor = 'var(--sand)';
+                    noLabel.style.background = 'white';
+                    
+                    showAlert('رائع! الآن يمكنك كتابة الفائدة الرمضانية 🌟', 'success');
+                }
+            });
+
+            noRadio.addEventListener('change', function() {
+                if (this.checked) {
+                    // تعطيل حقل الفائدة
+                    benefitSection.style.opacity = '0.5';
+                    benefitSection.style.pointerEvents = 'none';
+                    benefitText.disabled = true;
+                    benefitText.value = '';
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    
+                    // تغيير تنسيق الخيارات
+                    noLabel.style.borderColor = '#e74c3c';
+                    noLabel.style.background = '#fee';
+                    yesLabel.style.borderColor = 'var(--sand)';
+                    yesLabel.style.background = 'white';
+                    
+                    showAlert('عذراً، يجب عليك الحضور للمدرسة للمشاركة في البرنامج والحصول على العيدية 🙏', 'error');
+                }
+            });
+        }
+
+        // تحميل البيانات عند فتح الصفحة
+        updateDisplay();
+        calculateWinners();
+
+        // نظام البحث الذكي مع تنبؤ عالي
+        document.getElementById('searchStudent').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.trim();
+            const select = document.getElementById('studentSelect');
+            
+            if (searchTerm === '') {
+                // إظهار جميع الخيارات عند مسح البحث
+                Array.from(select.options).forEach(option => {
+                    option.style.display = '';
+                });
+                return;
+            }
+            
+            // تقسيم نص البحث إلى كلمات
+            const searchWords = searchTerm.toLowerCase().split(/\s+/);
+            
+            // تصنيف وترتيب النتائج حسب الأولوية
+            const results = [];
+            
+            for (let i = 1; i < select.options.length; i++) {
+                const option = select.options[i];
+                const optionText = option.text.toLowerCase();
+                let score = 0;
+                let matched = false;
+                
+                // البحث في كل كلمة من كلمات البحث
+                searchWords.forEach(word => {
+                    if (word.length === 0) return;
+                    
+                    // مطابقة تامة في البداية (أعلى أولوية)
+                    if (optionText.startsWith(word)) {
+                        score += 100;
+                        matched = true;
+                    }
+                    // يحتوي على الكلمة في البداية بعد مسافة
+                    else if (optionText.includes(' ' + word)) {
+                        score += 80;
+                        matched = true;
+                    }
+                    // يحتوي على الكلمة في أي مكان
+                    else if (optionText.includes(word)) {
+                        score += 50;
+                        matched = true;
+                    }
+                    // مطابقة جزئية (أول حرفين على الأقل)
+                    else if (word.length >= 2) {
+                        const wordParts = optionText.split(/\s+/);
+                        wordParts.forEach(part => {
+                            if (part.startsWith(word.substring(0, 2))) {
+                                score += 30;
+                                matched = true;
+                            }
+                        });
+                    }
+                });
+                
+                if (matched) {
+                    // إضافة نقاط إضافية للمطابقة المتعددة
+                    const matchCount = searchWords.filter(word => 
+                        word.length > 0 && optionText.includes(word)
+                    ).length;
+                    score += matchCount * 20;
+                    
+                    results.push({ option, score });
+                }
+            }
+            
+            // ترتيب النتائج حسب النقاط
+            results.sort((a, b) => b.score - a.score);
+            
+            // إخفاء جميع الخيارات أولاً
+            Array.from(select.options).forEach(option => {
+                if (option.value !== '') {
+                    option.style.display = 'none';
+                }
+            });
+            
+            // إظهار النتائج المطابقة فقط (أعلى 50 نتيجة)
+            results.slice(0, 50).forEach(result => {
+                result.option.style.display = '';
+            });
+            
+            // إذا كانت هناك نتيجة واحدة بنقاط عالية جداً، اختيارها تلقائياً
+            if (results.length === 1 || (results.length > 0 && results[0].score >= 100)) {
+                select.value = results[0].option.value;
+                // تمييز الخيار المختار
+                select.scrollTop = results[0].option.offsetTop - select.offsetTop;
+            } else if (results.length > 0) {
+                // التمرير للنتيجة الأولى
+                select.scrollTop = results[0].option.offsetTop - select.offsetTop;
+            }
+            
+            // عرض عدد النتائج
+            const firstOption = select.options[0];
+            if (results.length === 0) {
+                firstOption.text = '-- لم يتم العثور على نتائج --';
+            } else {
+                firstOption.text = `-- ${results.length} نتيجة --`;
+            }
+        });
+
+        // إعادة تعيين النص الافتراضي عند التركيز على القائمة
+        document.getElementById('studentSelect').addEventListener('focus', function() {
+            const searchValue = document.getElementById('searchStudent').value.trim();
+            if (searchValue === '') {
+                this.options[0].text = '-- اختاري اسمك --';
+            }
+        });
+    </script>
+</body>
+</html>
